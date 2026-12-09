@@ -7,9 +7,17 @@
 <style>
   body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #222; }
   h1, h2 { line-height: 1.25; }
+  .lang-switch { display: flex; gap: .5rem; justify-content: flex-end; }
+  .lang-switch button { font: inherit; padding: .25rem .75rem; border: 1px solid #888; border-radius: .375rem; background: #fff; color: #222; cursor: pointer; }
+  .lang-switch button[aria-pressed="true"] { background: #222; color: #fff; border-color: #222; }
 </style>
 </head>
 <body>
+<nav class="lang-switch" aria-label="Language / Langue / Idioma">
+<button type="button" data-lang-btn="en">English</button>
+<button type="button" data-lang-btn="fr">Français</button>
+<button type="button" data-lang-btn="es">Español</button>
+</nav>
 <main id="content">
 <h1>Terms of Use – 100 choses</h1>
 <p>Last updated: November 11, 2026. The <strong>100 choses</strong> app (<code>com.felixmortas.centchoses</code>) is a party game for adults only (18 years and older).</p>
@@ -182,16 +190,25 @@
 </template>
 
 <script>
-  // Langue du navigateur : français, espagnol ou, par défaut, anglais (contenu HTML ci-dessus).
+  // Langue du navigateur par défaut (fr, es, sinon en) ; les boutons permettent de changer manuellement.
   (function () {
-    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
-    var first = (langs.find(function (l) { return /^(fr|es|en)\b/i.test(l); }) || '').slice(0, 2).toLowerCase();
-    var tpl = first === 'fr' || first === 'es' ? document.getElementById(first) : null;
-    if (tpl) {
-      document.getElementById('content').innerHTML = tpl.innerHTML;
-      document.documentElement.lang = tpl.dataset.lang;
-      document.title = tpl.dataset.title;
+    var content = document.getElementById('content');
+    var original = { html: content.innerHTML, title: document.title, lang: 'en' };
+    function show(code) {
+      var tpl = code === 'en' ? null : document.getElementById(code);
+      content.innerHTML = tpl ? tpl.innerHTML : original.html;
+      document.documentElement.lang = tpl ? tpl.dataset.lang : original.lang;
+      document.title = tpl ? tpl.dataset.title : original.title;
+      document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.langBtn === code));
+      });
     }
+    document.querySelectorAll('[data-lang-btn]').forEach(function (b) {
+      b.addEventListener('click', function () { show(b.dataset.langBtn); });
+    });
+    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    var first = (langs.find(function (l) { return /^(fr|es|en)\b/i.test(l); }) || 'en').slice(0, 2).toLowerCase();
+    show(first);
   })();
 </script>
 </body>
